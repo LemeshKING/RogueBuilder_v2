@@ -1,0 +1,15 @@
+QWidget {
+    color: #E4E7ED;
+    font-family: "Segoe UI";
+    font-size: 10pt;
+}
+
+QMainWindow {
+    background-color: #171A21;
+}
+
+QLabel#MutedText,
+QLabel#ProjectHeaderSubtitle,
+QLabel#DialogSubtitle {
+    color: #9299A8;
+}

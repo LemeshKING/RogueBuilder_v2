@@ -1,0 +1,21 @@
+QMenuBar {
+    background-color: #20242E;
+}
+
+QMenuBar::item:selected {
+    background-color: #303746;
+}
+
+QMenu {
+    background-color: #252A35;
+    border: 1px solid #414A5D;
+}
+
+QMenu::item:selected {
+    background-color: #3978D6;
+}
+
+QStatusBar {
+    background-color: #20242E;
+    border-top: 1px solid #303644;
+}

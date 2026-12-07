@@ -1,0 +1,18 @@
+QDialog#NewProjectDialog {
+    background-color: #171A21;
+}
+
+QLabel#DialogTitle {
+    color: #F0F2F7;
+    font-size: 19pt;
+    font-weight: 600;
+}
+
+QLabel#ErrorLabel {
+    color: #F07979;
+    min-height: 18px;
+}
+
+QWidget#NewProjectForm {
+    background: transparent;
+}

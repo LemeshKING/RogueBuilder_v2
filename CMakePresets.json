@@ -1,0 +1,46 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 25,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "dev-debug",
+            "displayName": "RogueBuilder Debug",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "RB_BUILD_EDITOR": "ON",
+                "RB_BUILD_RUNTIME": "OFF",
+                "RB_BUILD_TOOLS": "OFF",
+                "RB_BUILD_TESTS": "OFF"
+            }
+        },
+        {
+            "name": "dev-release",
+            "displayName": "RogueBuilder Release",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "RB_BUILD_EDITOR": "ON",
+                "RB_BUILD_RUNTIME": "OFF",
+                "RB_BUILD_TOOLS": "OFF",
+                "RB_BUILD_TESTS": "OFF"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "dev-debug",
+            "configurePreset": "dev-debug"
+        },
+        {
+            "name": "dev-release",
+            "configurePreset": "dev-release"
+        }
+    ]
+}

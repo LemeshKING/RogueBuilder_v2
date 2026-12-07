@@ -1,0 +1,21 @@
+QListWidget#RecentProjectsList {
+    background-color: #1B1F28;
+    border: 1px solid #303644;
+    border-radius: 6px;
+    padding: 5px;
+    outline: none;
+}
+
+QListWidget#RecentProjectsList::item {
+    padding: 13px;
+    border-radius: 5px;
+    border-bottom: 1px solid #303644;
+}
+
+QListWidget#RecentProjectsList::item:hover {
+    background-color: #303746;
+}
+
+QListWidget#RecentProjectsList::item:selected {
+    background-color: #304C73;
+}

@@ -1,0 +1,31 @@
+QWidget#ProjectManagerRoot {
+    background-color: #171A21;
+}
+
+QWidget#ProjectHeader {
+    background: transparent;
+}
+
+QLabel#ProjectHeaderTitle {
+    color: #F0F2F7;
+    font-size: 25pt;
+    font-weight: 700;
+}
+
+QLabel#ProjectSectionTitle {
+    color: #F0F2F7;
+    font-size: 13pt;
+    font-weight: 600;
+}
+
+QWidget#ProjectActionsPanel,
+QWidget#RecentProjectsPanel {
+    background-color: #20242E;
+    border: 1px solid #303644;
+    border-radius: 10px;
+}
+
+QLabel#EmptyState {
+    color: #8992A2;
+    padding: 20px;
+}

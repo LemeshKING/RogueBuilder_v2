@@ -1,0 +1,15 @@
+{
+    "id": "dark",
+    "name": "Dark",
+    "version": 1,
+    "stylesheets": [
+        "base.qss",
+        "controls/buttons.qss",
+        "controls/inputs.qss",
+        "controls/lists.qss",
+        "windows/project_manager.qss",
+        "windows/new_project.qss",
+        "windows/editor.qss",
+        "panels/dock_widgets.qss"
+    ]
+}

@@ -1,0 +1,21 @@
+QLineEdit,
+QComboBox {
+    background-color: #222733;
+    color: #E4E7ED;
+    border: 1px solid #3B4352;
+    border-radius: 5px;
+    padding: 9px;
+    selection-background-color: #3978D6;
+}
+
+QLineEdit:focus,
+QComboBox:focus {
+    border: 1px solid #5597F5;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #252A35;
+    color: #E4E7ED;
+    selection-background-color: #3978D6;
+    border: 1px solid #414A5D;
+}
