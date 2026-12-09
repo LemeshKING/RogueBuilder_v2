@@ -88,6 +88,46 @@ set(
     FORCE
 )
 
+set(
+    RB_PYTHON_EXECUTABLE
+    ""
+    CACHE FILEPATH
+    "Python interpreter used by GLAD"
+)
+
+if(RB_PYTHON_EXECUTABLE)
+
+    if(NOT EXISTS "${RB_PYTHON_EXECUTABLE}")
+        message(FATAL_ERROR
+            "Python executable not found:\n"
+            "${RB_PYTHON_EXECUTABLE}"
+        )
+    endif()
+
+    set(
+        Python_EXECUTABLE
+        "${RB_PYTHON_EXECUTABLE}"
+        CACHE FILEPATH
+        "Python interpreter"
+        FORCE
+    )
+
+endif()
+
+find_package(Python COMPONENTS Interpreter REQUIRED)
+
+# GLAD also uses the legacy FindPythonInterp module.
+# Pass the same interpreter to it.
+set(
+    PYTHON_EXECUTABLE
+    "${Python_EXECUTABLE}"
+    CACHE FILEPATH
+    "Python interpreter for GLAD"
+    FORCE
+)
+
+message(STATUS "Python executable: ${Python_EXECUTABLE}")
+
 find_package(Python COMPONENTS Interpreter REQUIRED)
 
 add_subdirectory(

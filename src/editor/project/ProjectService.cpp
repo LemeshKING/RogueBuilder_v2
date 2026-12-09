@@ -12,6 +12,52 @@
 namespace RogueBuilder::Editor
 {
 
+namespace
+{
+
+void setError(QString *error, const QString &message)
+{
+    if (error)
+        *error = message;
+}
+
+bool isCancellationRequested(IProjectOperationProgress* progress)
+{
+    return progress && progress->isCancellationRequested();
+}
+
+void removeIncompleteProject(const QString& projectRoot, QString* error)
+{
+    if (projectRoot.isEmpty())
+        return;
+
+    if (!QFileInfo::exists(projectRoot))
+        return;
+
+    QDir directory(projectRoot);
+
+    if (!directory.removeRecursively())
+    {
+        if (error && !error->isEmpty())
+            *error += '\n';
+
+        if (error)
+            *error += QStringLiteral("Не удалось полностью удалить незавершённый проект: %1").arg(projectRoot);
+
+    }
+}
+
+bool cancelProjectCreation(const QString& projectRoot, QString* error)
+{
+    setError(error, QStringLiteral("Создание проекта отменено."));
+
+    removeIncompleteProject(projectRoot, error);
+
+    return false;
+}
+
+}
+
 bool ProjectService::isVaildProjectName(const QString &name, QString *error)
 {
     const QString value = name.trimmed();
@@ -104,8 +150,14 @@ bool ProjectService::isSafeRelativePath(const QString &path)
     return true;
 }
 
-bool ProjectService::createProject(const QString &location, const QString &name, const QString &dimension, ProjectInfo *result, QString *error)
+bool ProjectService::createProject(const QString &location, const QString &name, const QString &dimension, ProjectInfo *result, QString *error, IProjectOperationProgress *progress)
 {
+    if(progress)
+        progress->reportProgress(0, QStringLiteral("Проверка параметров проекта..."));
+
+    if(isCancellationRequested(progress))
+        return cancelProjectCreation({}, error);
+
     const QString projectName = name.trimmed();
 
     if(!isVaildProjectName(projectName, error))
@@ -136,6 +188,12 @@ bool ProjectService::createProject(const QString &location, const QString &name,
     }
 
     QDir parentDirectory(locationInfo.absoluteFilePath());
+
+    if (progress)
+        progress->reportProgress(5,QStringLiteral("Проверка расположения проекта..."));
+
+    if (isCancellationRequested(progress))
+        return cancelProjectCreation({}, error);
 
     if(parentDirectory.exists(projectName))
     {
@@ -176,17 +234,37 @@ bool ProjectService::createProject(const QString &location, const QString &name,
         ".roguebuilder/AssetDatabase"
     };
 
+    const int totalDirectories = directories.size();
+    int i = 0;
+
     for(const QString &directory : directories)
     {
+        if (isCancellationRequested(progress))
+        {
+            return cancelProjectCreation(rootPath, error);
+        }
+
         if(!rootDirectory.mkpath(directory))
         {
             if(error)
                 *error = QStringLiteral("Не удалось создать каталог: %1").arg(directory);
 
-            rootDirectory.removeRecursively();
+            removeIncompleteProject(rootPath, error);
             return false;
         }
+
+        const int percentage = 10 + ((i + 1) * 65) / totalDirectories;
+        if (progress)
+            progress->reportProgress(percentage, QStringLiteral("Создание каталога: %1").arg(directory));
+
     }
+
+    if (isCancellationRequested(progress))
+        return cancelProjectCreation(rootPath, error);
+
+    if (progress)
+        progress->reportProgress(80, QStringLiteral("Подготовка настроек проекта..."));
+
 
     QJsonObject project;
     project["name"] = projectName;
@@ -208,8 +286,14 @@ bool ProjectService::createProject(const QString &location, const QString &name,
     document["settings"] = settings;
     document["paths"] = paths;
 
-    const QString projectFilePath =
-        rootDirectory.filePath("project.json");
+    if (isCancellationRequested(progress))
+        return cancelProjectCreation(rootPath, error);
+
+    if (progress)
+        progress->reportProgress(90, QStringLiteral("Запись project.json..."));
+
+
+    const QString projectFilePath = rootDirectory.filePath("project.json");
 
     QSaveFile file(projectFilePath);
 
@@ -222,8 +306,7 @@ bool ProjectService::createProject(const QString &location, const QString &name,
         return false;
     }
 
-    const QByteArray json =
-        QJsonDocument(document).toJson(QJsonDocument::Indented);
+    const QByteArray json = QJsonDocument(document).toJson(QJsonDocument::Indented);
 
     if (file.write(json) != json.size())
     {
@@ -252,6 +335,10 @@ bool ProjectService::createProject(const QString &location, const QString &name,
             QFileInfo(rootPath).absoluteFilePath();
         result->dimension = dimension;
         result->engineVersion = "0.1.0";
+    }
+    if (progress)
+    {
+        progress->reportProgress(100,QStringLiteral("Проект успешно создан."));
     }
 
     return true;

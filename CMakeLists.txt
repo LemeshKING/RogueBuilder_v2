@@ -22,6 +22,7 @@ if(RB_BUILD_EDITOR)
         Widgets
         OpenGL
         OpenGLWidgets
+        Concurrent
     )
 
 qt_standard_project_setup()

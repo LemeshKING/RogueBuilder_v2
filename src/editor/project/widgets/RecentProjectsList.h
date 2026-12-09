@@ -23,6 +23,7 @@ signals:
 
 private slots:
     void onItemDoubleClick(QListWidgetItem *item);
+    void onCurrentItemChanged(QListWidgetItem *current, QListWidgetItem *previous);
 
 private:
     void showProjectContextMenu(const QPoint &possition);

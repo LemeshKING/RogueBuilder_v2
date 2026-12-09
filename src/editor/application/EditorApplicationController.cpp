@@ -3,6 +3,7 @@
 #include "../project/windows/ProjectManagerWindow.h"
 #include "../main_window/EditorMainWindow.h"
 
+
 #include <QApplication>
 #include <QCoreApplication>
 #include <QSettings>
@@ -27,13 +28,13 @@ void EditorApplicationController::start()
 
     QString themeError;
 
-    if(_themeManager.applyTheme(themeId, &themeError))
+    if(!_themeManager.applyTheme(themeId, &themeError))
     {
         qWarning() << "Theme loading failed: " << themeError;
         _themeManager.applyTheme("dark");
     }
 
-    _projectManager = new ProjectManagerWindow();
+    _projectManager = new ProjectManagerWindow(_projectTaskManager);
     connect(_projectManager, &ProjectManagerWindow::projectOpened, this, &EditorApplicationController::openProject);
     _projectManager->show();
 }

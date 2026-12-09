@@ -2,6 +2,8 @@
 
 #include <QMenu>
 
+#include "RecentProjectItemWidget.h"
+
 namespace RogueBuilder::Editor
 {
 
@@ -14,7 +16,11 @@ RecentProjectsList::RecentProjectsList(QWidget *parent)
     setEditTriggers(QAbstractItemView::NoEditTriggers);
     setContextMenuPolicy(Qt::CustomContextMenu);
 
+    setSpacing(6);
+    setUniformItemSizes(true);
+
     connect(this, &QListWidget::itemDoubleClicked, this, &RecentProjectsList::onItemDoubleClick);
+    connect(this, &QListWidget::currentItemChanged, this, &RecentProjectsList::onCurrentItemChanged);
     connect(this, &QWidget::customContextMenuRequested, this, &RecentProjectsList::showProjectContextMenu);
 }
 
@@ -24,12 +30,16 @@ void RecentProjectsList::setProjects(const QList<ProjectInfo> &projects)
 
     for(const ProjectInfo &project : projects)
     {
-        auto *item = new QListWidgetItem(QStringLiteral("%1\%2").arg(project.name, project.rootPath));
-
+        auto *item = new QListWidgetItem();
         item->setData(Qt::UserRole, project.projectFilePath);
         item->setToolTip(project.projectFilePath);
 
         addItem(item);
+
+        auto *widget = new RecentProjectItemWidget(project, this);
+
+        item->setSizeHint(widget->sizeHint());
+        setItemWidget(item, widget);
     }
 }
 
@@ -61,6 +71,23 @@ void RecentProjectsList::onItemDoubleClick(QListWidgetItem *item)
         return;
 
     emit projectActivated(item->data(Qt::UserRole).toString());
+}
+
+void RecentProjectsList::onCurrentItemChanged(QListWidgetItem *current, QListWidgetItem *previous)
+{
+    if(previous)
+    {
+        auto *widget = static_cast<RecentProjectItemWidget*>(itemWidget(previous));
+        if(widget)
+            widget->setSelected(false);
+    }
+
+    if(current)
+    {
+        auto *widget = static_cast<RecentProjectItemWidget*>(itemWidget(current));
+        if(widget)
+            widget->setSelected(true);
+    }
 }
 
 }

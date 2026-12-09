@@ -1,0 +1,49 @@
+QDialog#ProjectTaskProgressDialog {
+    background-color: #20242E;
+    border: 1px solid #3B4352;
+}
+
+QLabel#TaskProgressTitle {
+    color: #F0F2F7;
+    font-size: 13pt;
+    font-weight: 600;
+    background: transparent;
+}
+
+QLabel#TaskProgressMessage {
+    color: #AEB7C6;
+    font-size: 9pt;
+    background: transparent;
+}
+
+QProgressBar#TaskProgressBar {
+    background-color: #171B24;
+    border: 1px solid #343D4C;
+    border-radius: 5px;
+    height: 16px;
+    text-align: center;
+    color: #E4E7ED;
+}
+
+QProgressBar#TaskProgressBar::chunk {
+    background-color: #3978D6;
+    border-radius: 4px;
+}
+
+QPushButton#TaskProgressCancelButton {
+    min-width: 90px;
+    background-color: #303746;
+    color: #E4E7ED;
+    border: 1px solid #414A5D;
+    border-radius: 5px;
+    padding: 8px 14px;
+}
+
+QPushButton#TaskProgressCancelButton:hover {
+    background-color: #3A4354;
+}
+
+QPushButton#TaskProgressCancelButton:disabled {
+    color: #777F8D;
+    background-color: #292E38;
+}

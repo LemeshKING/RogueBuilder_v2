@@ -1,21 +1,53 @@
 QListWidget#RecentProjectsList {
-    background-color: #1B1F28;
+    background-color: #171B24;
     border: 1px solid #303644;
     border-radius: 6px;
-    padding: 5px;
+    padding: 8px;
     outline: none;
 }
 
 QListWidget#RecentProjectsList::item {
-    padding: 13px;
-    border-radius: 5px;
-    border-bottom: 1px solid #303644;
+   background-color: transparent;
+   
+   border:none;
+   
+   padding: 0px;
+   margin: 0px;
 }
 
-QListWidget#RecentProjectsList::item:hover {
-    background-color: #303746;
+QWidget#RecentProjectItem {
+	background-color: #252B36;
+	
+	border: 1px solid #343D4C;
+	border-radius: 6px;
 }
 
-QListWidget#RecentProjectsList::item:selected {
-    background-color: #304C73;
+QWidget#RecentProjectItem:hover {
+	background-color: #303948;
+	
+	border: 1px solid #48566B;
+}
+
+QWidget#RecentProjectItem[selected="true"] {
+	background-color: #304C73;
+	
+	border: 1px solid #4B78AE;
+}
+
+QLabel#RecentProjectName {
+	background-color: transparent;
+	
+	color: #F0F2F7;
+	
+	font-size: 10pt;
+	font-weight: 600;
+}
+
+QLabel#RecentProjectPath {
+	background-color: transparent;
+	
+	color: #929CAC;
+	
+	font-size: 8pt;
+	font-weight: normal;
 }

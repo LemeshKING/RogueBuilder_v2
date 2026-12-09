@@ -1,22 +1,28 @@
 #include "ProjectManagerWindow.h"
 
+
+#include "../async/ProjectTaskManager.h"
+#include "../async/tasks/CreateProjectTask.h"
 #include "../ProjectService.h"
 #include "../dialogs/NewProjectDialog.h"
 #include "../widgets/ProjectActionsPanel.h"
 #include "../widgets/ProjectHeader.h"
 #include "../widgets/RecentProjectsPanel.h"
+#include "../widgets/ProjectTaskProgressDialog.h"
 
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QMessageBox>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <QStatusBar>
 
 namespace RogueBuilder::Editor
 {
 
-ProjectManagerWindow::ProjectManagerWindow(QWidget *parent)
-    : QMainWindow(parent)
+ProjectManagerWindow::ProjectManagerWindow(ProjectTaskManager &taskManager, QWidget *parent)
+    : QMainWindow(parent),
+    _taskManager(taskManager)
 {
     setObjectName("ProjectManagerWindow");
     setWindowTitle(QStringLiteral("RogueBuilder Project Manager"));
@@ -57,6 +63,9 @@ ProjectManagerWindow::ProjectManagerWindow(QWidget *parent)
     connect(_actionsPanel, &ProjectActionsPanel::openProjectRequested, this, &ProjectManagerWindow::openProject);
     connect(_recentProjectPanel, &RecentProjectsPanel::projectActivated, this, &ProjectManagerWindow::openProjectFile);
     connect(_recentProjectPanel, &RecentProjectsPanel::removeProjectRequested, this, &ProjectManagerWindow::removeRecentProject);
+    connect(&_taskManager, &ProjectTaskManager::taskProgressChanged, this, &ProjectManagerWindow::onTaskProgressChanged);
+    connect(&_taskManager, &ProjectTaskManager::taskFinished, this, &ProjectManagerWindow::onTaskFinished);
+
 
     refreshRecentProjects();
 
@@ -72,18 +81,25 @@ void ProjectManagerWindow::createProject()
     ProjectInfo project;
     QString error;
 
-    if(!ProjectService::createProject(dialog.projectLocation(), dialog.projectName(), dialog.projectDimension(), &project, &error))
-    {
-        QMessageBox::critical(
-            this,
-            QStringLiteral("Ошибка создания проекта"),
-            error
-        );
+    _progressDialog = new ProjectTaskProgressDialog(QStringLiteral("Создание проекта"), this);
 
-        return;
+    connect(_progressDialog, &ProjectTaskProgressDialog::cancelRequested, this, &ProjectManagerWindow::cancelCurrentTask);
+
+    _progressDialog->setProgress(0, QStringLiteral("Подготовка..."));
+
+    _progressDialog->show();
+
+    auto task = std::make_unique<CreateProjectTask>(dialog.projectLocation(), dialog.projectName(), dialog.projectDimension());
+
+    _currentTaskId = _taskManager.startTask(std::move(task));
+
+    if(_currentTaskId.isNull())
+    {
+        closeProgressDialog();
+
+        QMessageBox::critical(this, QStringLiteral("Ошибка"), QStringLiteral("Не удалось запустить создание проекта"));
     }
 
-    openProjectFile(project.projectFilePath);
 }
 
 void ProjectManagerWindow::openProject()
@@ -163,4 +179,65 @@ void ProjectManagerWindow::removeRecentProject(
     refreshRecentProjects();
 }
 
+void ProjectManagerWindow::onTaskProgressChanged(const QUuid &id, int percentage, const QString &message)
+{
+    if(id != _currentTaskId)
+        return;
+
+    if(!_progressDialog)
+        return;
+
+    _progressDialog->setProgress(percentage, message);
+}
+
+void ProjectManagerWindow::onTaskFinished(const ProjectTaskResult &result)
+{
+    if(result.id != _currentTaskId)
+        return;
+
+    _currentTaskId = QUuid();
+
+    closeProgressDialog();
+
+    if(result.status == ProjectTaskStatus::Cancelled)
+    {
+        statusBar()->showMessage(QStringLiteral("Создание проекта отменено"), 5000);
+        return;
+    }
+
+    if(result.status == ProjectTaskStatus::Failed)
+    {
+        QMessageBox::critical(this, QStringLiteral("Ошибка"), QStringLiteral("Задача вернула некорректный результат"));
+        return;
+    }
+
+    const ProjectInfo project = result.value.value<ProjectInfo>();
+
+    openProjectFile(project.projectFilePath);
+}
+
+void ProjectManagerWindow::cancelCurrentTask()
+{
+    if(_currentTaskId.isNull())
+        return;
+
+    const bool cancellationRequested = _taskManager.cancelTask(_currentTaskId);
+
+    if (!cancellationRequested)
+    {
+        qWarning() << "Unable to cancel task:"
+                   << _currentTaskId;
+    }
+}
+
+void ProjectManagerWindow::closeProgressDialog()
+{
+    if(!_progressDialog)
+        return;
+
+    _progressDialog->close();
+    _progressDialog->deleteLater();
+
+    _progressDialog = nullptr;
+}
 }

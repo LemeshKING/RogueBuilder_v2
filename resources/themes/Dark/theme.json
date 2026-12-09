@@ -10,6 +10,7 @@
         "windows/project_manager.qss",
         "windows/new_project.qss",
         "windows/editor.qss",
-        "panels/dock_widgets.qss"
+        "panels/dock_widgets.qss",
+        "windows/project_task_progress.qss"
     ]
 }

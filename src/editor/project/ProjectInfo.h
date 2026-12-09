@@ -2,6 +2,7 @@
 #define PROJECTINFO_H
 
 #include <QString>
+#include <QMetaType>
 
 namespace RogueBuilder::Editor
 {
@@ -16,5 +17,7 @@ struct ProjectInfo
 };
 
 }
+
+Q_DECLARE_METATYPE(RogueBuilder::Editor::ProjectInfo)
 
 #endif // PROJECTINFO_H

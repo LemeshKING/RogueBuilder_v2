@@ -4,6 +4,7 @@
 #include <QObject>
 
 #include "../theme/ThemeManger.h"
+#include "../project/async/ProjectTaskManager.h"
 
 class QApplication;
 
@@ -31,6 +32,8 @@ private:
 
     ProjectManagerWindow *_projectManager = nullptr;
     EditorMainWindow *_editorWindow = nullptr;
+
+    ProjectTaskManager _projectTaskManager;
 };
 
 }
