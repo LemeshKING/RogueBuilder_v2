@@ -1,4 +1,12 @@
-add_library(RogueBuilderEngine INTERFACE)
+add_library(RogueBuilderEngine STATIC
+    ecs/Entity.h
+    ecs/ComponentStorage.h
+    ecs/Registry.h ecs/Registry.cpp
+    core/UUID.h core/UUID.cpp
+    scene/Scene.h scene/Scene.cpp
+    scene/GameObject.h scene/GameObject.cpp
+
+)
 
 add_library(
     RogueBuilder::Engine
@@ -7,14 +15,25 @@ add_library(
 
 target_include_directories(
     RogueBuilderEngine
-    INTERFACE
-    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_compile_features(
+    RogueBuilderEngine
+    PUBLIC
+    cxx_std_20
 )
 
 target_link_libraries(
     RogueBuilderEngine
-    INTERFACE
-    RogueBuilder::CompilerOptions
+    PRIVATE
+    RogueBuilderCompilerOptions
+)
+
+target_link_libraries(
+    RogueBuilderEngine
+    PUBLIC
     SDL3::SDL3
     glm::glm
     nlohmann_json::nlohmann_json
